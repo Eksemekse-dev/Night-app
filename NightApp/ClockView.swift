@@ -76,6 +76,7 @@ struct ClockView: View {
         ClockAction(title: "Kalendarz", symbol: "calendar")
     ]
     @State private var showingAdd = false
+    @State private var showingSettings = false
     @State private var newTitle = ""
     @State private var newSymbol = "star"
     @State private var selectedAction: ClockAction?
@@ -99,6 +100,13 @@ struct ClockView: View {
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.75))
                         .lineLimit(1)
+                    Button { showingSettings = true } label: {
+                        Image(systemName: "gearshape.fill")
+                            .font(.title3)
+                            .padding(10)
+                            .background(.ultraThinMaterial, in: Circle())
+                    }
+                    .buttonStyle(.plain)
                 }
                 .padding(.horizontal, 34)
 
@@ -213,6 +221,27 @@ struct ClockView: View {
             }
             .presentationDetents([.medium])
         }
+        .sheet(isPresented: $showingSettings) {
+            NavigationStack {
+                Form {
+                    DatePicker("Godzina zaśnięcia", selection: sleepTimeBinding, displayedComponents: .hourAndMinute)
+                    DatePicker("Godzina pobudki", selection: wakeTimeBinding, displayedComponents: .hourAndMinute)
+                    VStack(alignment: .leading) {
+                        Text("Przyciemnienie nocne")
+                        Slider(value: $dimLevel, in: 0.3...0.98)
+                        Text(String(Int(dimLevel * 100)) + "%")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .navigationTitle("Ustawienia")
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Gotowe") { showingSettings = false }
+                    }
+                }
+            }
+            .presentationDetents([.medium])
+        }
         .alert(item: $selectedAction) { action in
             Alert(
                 title: Text(action.title),
@@ -220,10 +249,28 @@ struct ClockView: View {
                 dismissButton: .default(Text("OK"))
             )
         }
-        .sheet(isPresented: Binding(
-            get: { false },
-            set: { _ in }
-        )) { EmptyView() }
+    }
+
+    private var sleepTimeBinding: Binding<Date> {
+        Binding(
+            get: { Calendar.current.date(from: DateComponents(hour: sleepHour, minute: sleepMinute)) ?? Date() },
+            set: { date in
+                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+                sleepHour = parts.hour ?? sleepHour
+                sleepMinute = parts.minute ?? sleepMinute
+            }
+        )
+    }
+
+    private var wakeTimeBinding: Binding<Date> {
+        Binding(
+            get: { Calendar.current.date(from: DateComponents(hour: wakeHour, minute: wakeMinute)) ?? Date() },
+            set: { date in
+                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+                wakeHour = parts.hour ?? wakeHour
+                wakeMinute = parts.minute ?? wakeMinute
+            }
+        )
     }
 
     private var isNightTime: Bool {
