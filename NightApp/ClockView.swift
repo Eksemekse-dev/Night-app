@@ -69,6 +69,7 @@ struct ClockView: View {
     @AppStorage("wakeHour") private var wakeHour = 7
     @AppStorage("wakeMinute") private var wakeMinute = 0
     @AppStorage("dimLevel") private var dimLevel = 0.82
+    @AppStorage("savedActions") private var savedActions = ""
     @StateObject private var weather = LocalWeather()
     @State private var actions: [ClockAction] = [
         ClockAction(title: "Alarm", symbol: "alarm"),
@@ -187,7 +188,15 @@ struct ClockView: View {
             }
         }
         .foregroundStyle(.white)
-        .onAppear { weather.load() }
+        .onAppear {
+            weather.load()
+            if let data = Data(base64Encoded: savedActions), let decoded = try? JSONDecoder().decode([ClockAction].self, from: data) {
+                actions = decoded
+            }
+        }
+        .onChange(of: actions) { _, updated in
+            if let data = try? JSONEncoder().encode(updated) { savedActions = data.base64EncodedString() }
+        }
         .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { date in
             now = date
             let c = Calendar.current.dateComponents([.hour, .minute], from: date)
