@@ -195,7 +195,7 @@ struct ClockView: View {
             }
         }
         .onChange(of: actions) { _, updated in
-            if let data = try? JSONEncoder().encode(updated) { savedActions = data.base64EncodedString() }
+            saveActions(updated)
         }
         .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { date in
             now = date
@@ -257,6 +257,15 @@ struct ClockView: View {
                 message: Text(Date.now.formatted(date: .complete, time: .shortened)),
                 dismissButton: .default(Text("OK"))
             )
+        }
+    }
+
+    private func saveActions(_ updated: [ClockAction]) {
+        do {
+            let data = try JSONEncoder().encode(updated)
+            savedActions = data.base64EncodedString()
+        } catch {
+            print("Nie udało się zapisać przycisków: \\(error)")
         }
     }
 
