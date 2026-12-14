@@ -23,3 +23,4 @@ targets:
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Lokalizacja służy do pokazania pogody w Twojej okolicy."
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_STYLE: Manual
+        PROVISIONING_PROFILE_SPECIFIER: NightApp Ad Hoc
