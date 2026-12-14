@@ -238,7 +238,7 @@ struct ClockView: View {
                     VStack(alignment: .leading) {
                         Text("Przyciemnienie nocne")
                         Slider(value: $dimLevel, in: 0.3...0.98)
-                        Text(String(Int(dimLevel * 100)) + "%")
+                        Text("\(Int(dimLevel * 100))%")
                             .foregroundStyle(.secondary)
                     }
                 }
