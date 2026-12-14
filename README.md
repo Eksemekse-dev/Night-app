@@ -2,28 +2,17 @@
 
 SwiftUI night clock for iPad. The project is generated with XcodeGen from `project.yml`.
 
-## Build an installable IPA
+## Build an unsigned IPA
 
-The GitHub Actions workflow is `.github/workflows/build-ipa.yml`. It runs on pushes to `main` that change the app, and can also be started manually from **Actions → Build iPad IPA → Run workflow**.
+The GitHub Actions workflow is `.github/workflows/build-ipa.yml`. It runs on pushes to `main` that change the app, and can also be started manually from **Actions → Build unsigned iPad IPA → Run workflow**.
 
-Before running it, add these repository Actions secrets:
+No Apple Developer account, signing certificate, provisioning profile, or GitHub Actions secrets are required to build the unsigned IPA.
 
-- `IOS_CERTIFICATE_BASE64`: base64-encoded Apple Distribution certificate exported as a password-protected `.p12`.
-- `IOS_CERTIFICATE_PASSWORD`: password for that `.p12`.
-- `IOS_PROVISIONING_PROFILE_BASE64`: base64-encoded Ad Hoc provisioning profile.
-- `APPLE_TEAM_ID`: Apple Developer Team ID.
-- `KEYCHAIN_PASSWORD`: temporary password used by the CI keychain.
+After a successful run, download the **NightApp-iPad-unsigned-IPA** artifact from the workflow run. The artifact is retained for 14 days.
 
-The provisioning profile must be named **NightApp Ad Hoc**, use bundle ID `dev.eksemekse.nightapp`, include the matching Apple Distribution certificate, and include the iPad UDIDs on which the IPA will be installed. An Ad Hoc IPA cannot be installed on devices that are not in that profile.
+The app bundle identifier is `dev.nightapp.clock`. The workflow builds the app with code signing disabled, then packages the resulting `.app` directory into an IPA archive.
 
-On macOS, base64-encode the files with:
-
-```sh
-base64 -i signing.p12 | pbcopy
-base64 -i profile.mobileprovision | pbcopy
-```
-
-After a successful run, download the `NightApp-iPad-IPA` artifact from the workflow run. The artifact is retained for 14 days.
+**Installation note:** an unsigned IPA is a build package, not an install-ready signed app. iPadOS will not install it directly through normal methods. It must be signed with a suitable certificate and provisioning profile (or signed by a compatible sideloading tool) for the target iPad.
 
 ## Current implementation
 
