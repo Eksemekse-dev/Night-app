@@ -1,7 +1,7 @@
 import SwiftUI
 import CoreLocation
 
-struct ClockAction: Identifiable, Codable {
+struct ClockAction: Identifiable, Codable, Equatable {
     var id = UUID()
     var title: String
     var symbol: String
